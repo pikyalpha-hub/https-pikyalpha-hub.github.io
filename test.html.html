@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Friends Tournament | Dripper Tech</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* eFootball Console Loading Screen */
+        #loader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000520;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .loader-pulse {
+            width: 45px;
+            height: 45px;
+            background: #00ff9c;
+            border-radius: 50%;
+            animation: pulse 1.2s infinite;
+            margin-bottom: 25px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 1; }
+            100% { transform: scale(1.4); opacity: 0; }
+        }
+
+        .loading-text {
+            color: #ffffff;
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-style: italic;
+            font-size: 14px;
+        }
+
+        body {
+            font-family: 'Oswald', sans-serif;
+            background: linear-gradient(rgba(0, 5, 32, 0.4), rgba(0, 5, 32, 0.6)), 
+                        url('https://static0.givemesportimages.com/wordpress/wp-content/uploads/2022/09/image-25.png?q=50&fit=crop&w=1280&h=720&dpr=1.5') no-repeat center center fixed;
+            background-size: cover;
+            color: #ffffff;
+            margin: 0;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        .main-title {
+            text-align: center;
+            font-size: clamp(28px, 10vw, 60px);
+            text-transform: uppercase;
+            font-style: italic;
+            color: #E9F117;
+            text-shadow: 2px 2px #F60064;
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(0, 5, 32, 0.8);
+            backdrop-filter: blur(8px);
+            border-top: 6px solid #E9F117;
+            padding: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+        }
+
+        nav { text-align: center; margin-bottom: 20px; display: flex; justify-content: center; gap: 5px; flex-wrap: wrap; }
+        
+        .tablink {
+            text-transform: uppercase; background: rgba(255,255,255,0.1); border: 1px solid rgba(233, 241, 23, 0.3);
+            color: #fff; padding: 10px 12px; cursor: pointer; font-weight: 700; font-style: italic; transition: 0.3s;
+            font-size: 13px; flex: 1; min-width: 80px;
+        }
+
+        .tablink.active { background: #E9F117; color: #001489; border-color: #E9F117; }
+
+        .admin-btn {
+            background: #F60064; color: white; border: none; padding: 10px 15px;
+            cursor: pointer; text-transform: uppercase; font-weight: 700; font-style: italic;
+            width: 100%; margin-top: 10px;
+        }
+
+        .tabcontent { display: none; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .table-wrapper { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; background: transparent; min-width: 350px; }
+        th { background: rgba(0, 20, 137, 0.9); color: #E9F117; padding: 10px; text-transform: uppercase; font-style: italic; border-bottom: 3px solid #F60064; font-size: 14px; }
+        td { padding: 10px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 15px; background: rgba(255,255,255,0.02); }
+
+        tr.active-leader { background: rgba(233, 241, 23, 0.1) !important; border-left: 4px solid #E9F117; }
+
+        input[type="number"] { width: 40px; height: 35px; background: rgba(0, 11, 77, 0.6); border: 1px solid #E9F117; color: #fff; text-align: center; font-family: 'Oswald'; font-size: 16px; }
+        input[type="text"] { height: 35px; background: rgba(0, 11, 77, 0.6); border: 1px solid rgba(233, 241, 23, 0.3); color: #fff; font-family: 'Oswald'; padding: 5px; width: 100px; font-size: 14px; }
+        
+        .update-btn { background: #E9F117; color: #000; border: none; padding: 10px 12px; font-weight: bold; cursor: pointer; text-transform: uppercase; font-size: 12px; }
+        .remove-btn { background: #F60064; color: #fff; border: none; padding: 5px 10px; cursor: pointer; font-family: 'Oswald'; }
+        .clear-btn { background: #F60064; color: #fff; border: none; padding: 15px; cursor: pointer; margin-top: 20px; width: 100%; font-weight: bold; }
+
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #F60064; color: #fff; padding: 12px 20px; display: none; z-index: 1000; border-left: 8px solid #E9F117; font-weight: bold; width: 80%; text-align: center; }
+        footer { text-align: center; margin-top: 20px; opacity: 0.6; color: #E9F117; font-size: 10px; letter-spacing: 1px; }
+
+        @media (min-width: 600px) {
+            .container { padding: 25px; }
+            .tablink { font-size: 16px; padding: 12px 20px; }
+            .admin-btn { width: auto; margin-top: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="loader">
+    <div class="loader-pulse"></div>
+    <div class="loading-text">Loading Friends Tournament</div>
+</div>
+
+<h1 class="main-title">Friends Tournament</h1>
+
+<div class="container">
+    <nav>
+        <button class="tablink active" onclick="openTab(event,'Home')">🏆 Fixtures</button>
+        <button class="tablink" id="scoring-nav-btn" style="display:none;" onclick="openTab(event,'Results')">⚽ Scoring</button>
+        <button class="tablink" onclick="openTab(event,'Table')">📊 Table</button>
+        <button class="admin-btn" id="adminBtn" onclick="toggleAdmin()">Admin Login</button>
+    </nav>
+
+    <div id="Home" class="tabcontent" style="display:block;">
+        <h2 style="text-align: center; color: #E9F117; font-size: 18px;">MATCH SCHEDULE</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead><tr><th>Day</th><th>Match</th><th>Res</th><th>Scorers</th></tr></thead>
+                <tbody id="fixtures-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="Results" class="tabcontent">
+        <h2 style="text-align: center; color: #E9F117; font-size: 18px;">MANAGE TEAMS</h2>
+        <div style="display: flex; gap: 10px; margin-bottom: 20px; justify-content: center;">
+            <input type="text" id="newTeamName" placeholder="Player Name" style="flex:1;">
+            <button class="update-btn" onclick="addTeam()">Add Team</button>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead><tr><th>Team/Player Name</th><th>Action</th></tr></thead>
+                <tbody id="admin-teams-body"></tbody>
+            </table>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid rgba(233,241,23,0.2); margin: 20px 0;">
+
+        <h2 style="text-align: center; color: #E9F117; font-size: 18px;">ADMIN SCORING</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead><tr><th>Match</th><th>Score</th><th>Scorers</th><th>Save</th></tr></thead>
+                <tbody id="results-body"></tbody>
+            </table>
+        </div>
+        <button class="clear-btn" id="resetBtn" style="display:none;" onclick="clearAllData()">⚠️ Reset Tournament</button>
+    </div>
+
+    <div id="Table" class="tabcontent">
+        <h2 style="text-align: center; color: #E9F117; font-size: 18px;">LEAGUE STANDINGS</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead><tr><th>#</th><th>Player</th><th>P</th><th>GD</th><th>Pts</th></tr></thead>
+                <tbody id="points-body"></tbody>
+            </table>
+        </div>
+
+        <h2 style="text-align: center; color: #F60064; margin-top: 30px; font-size: 18px;">GOLDEN BOOT</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead><tr><th>Player</th><th>Goals</th></tr></thead>
+                <tbody id="scorer-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer>&copy; 2026 DRIPPER TECH | eFOOTBALL EDITION</footer>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            const loader = document.getElementById('loader');
+            loader.style.opacity = '0';
+            setTimeout(() => { loader.style.display = 'none'; }, 600);
+        }, 2000); 
+    });
+
+    // Load initial players or use default
+    let players = JSON.parse(localStorage.getItem('tourneyPlayers')) || ["Ajak", "Shown", "Valencia", "Kigen", "Collo", "Lucky", "Wesly", "Njoroge"];
+    let tournamentData = JSON.parse(localStorage.getItem('tourneyData')) || {};
+    let scorerData = JSON.parse(localStorage.getItem('scorerData')) || {};
+    let isAdmin = false;
+    let matches = [];
+
+    function generateFixtures() {
+        matches = [];
+        // Simple Round Robin Logic or Manual Mapping based on team count
+        for (let i = 0; i < players.length; i++) {
+            for (let j = i + 1; j < players.length; j++) {
+                matches.push({ day: "Live", m: `${players[i]} vs ${players[j]}` });
+            }
+        }
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = "UPDATE: " + msg;
+        t.style.display = 'block';
+        setTimeout(() => t.style.display = 'none', 3000);
+    }
+
+    function toggleAdmin() {
+        if (!isAdmin) {
+            const pass = prompt("Enter Admin Password:");
+            if (pass === "3107") {
+                isAdmin = true;
+                document.getElementById('adminBtn').innerText = "Logout";
+                document.getElementById('resetBtn').style.display = 'block';
+                document.getElementById('scoring-nav-btn').style.display = 'inline-block';
+                showToast("Admin Access Granted");
+            } else { alert("Wrong password!"); }
+        } else {
+            isAdmin = false;
+            document.getElementById('adminBtn').innerText = "Admin Login";
+            document.getElementById('resetBtn').style.display = 'none';
+            document.getElementById('scoring-nav-btn').style.display = 'none';
+            openTab({currentTarget: document.querySelector('.tablink')}, 'Home');
+        }
+        init();
+    }
+
+    function openTab(evt, tabName) {
+        const contents = document.getElementsByClassName("tabcontent");
+        for (let c of contents) c.style.display = "none";
+        const links = document.getElementsByClassName("tablink");
+        for (let l of links) l.classList.remove("active");
+        document.getElementById(tabName).style.display = "block";
+        if(evt && evt.currentTarget) evt.currentTarget.classList.add("active");
+    }
+
+    function addTeam() {
+        const name = document.getElementById('newTeamName').value.trim();
+        if (name && !players.includes(name)) {
+            players.push(name);
+            localStorage.setItem('tourneyPlayers', JSON.stringify(players));
+            document.getElementById('newTeamName').value = '';
+            showToast("Team Added");
+            init();
+        }
+    }
+
+    function removeTeam(index) {
+        if(confirm(`Remove ${players[index]}? This will clear current scores.`)) {
+            players.splice(index, 1);
+            localStorage.setItem('tourneyPlayers', JSON.stringify(players));
+            tournamentData = {}; // Reset scores as fixture list changes
+            scorerData = {};
+            localStorage.setItem('tourneyData', JSON.stringify(tournamentData));
+            localStorage.setItem('scorerData', JSON.stringify(scorerData));
+            init();
+        }
+    }
+
+    function init() {
+        generateFixtures();
+        renderFixtures();
+        renderResults();
+        renderAdminTeams();
+        calculateTable();
+    }
+
+    function renderAdminTeams() {
+        const body = document.getElementById('admin-teams-body');
+        body.innerHTML = players.map((p, idx) => `
+            <tr>
+                <td>${p}</td>
+                <td><button class="remove-btn" onclick="removeTeam(${idx})">REMOVE</button></td>
+            </tr>
+        `).join('');
+    }
+
+    function renderFixtures() {
+        const body = document.getElementById('fixtures-body');
+        body.innerHTML = matches.map((m, idx) => `
+            <tr>
+                <td>${m.day}</td>
+                <td style="font-size:13px">${m.m}</td>
+                <td style="color:#E9F117; font-weight:bold;">${tournamentData[idx] || 'LIVE'}</td>
+                <td style="font-size: 12px; opacity: 0.8;">${scorerData[idx] || '-'}</td>
+            </tr>
+        `).join('');
+    }
+
+    function renderResults() {
+        const body = document.getElementById('results-body');
+        body.innerHTML = matches.map((m, idx) => {
+            const score = tournamentData[idx] || "0-0";
+            const [s1, s2] = score.split('-');
+            return `
+                <tr>
+                    <td style="font-size:12px">${m.m}</td>
+                    <td><input type="number" id="h-${idx}" value="${s1}">-<input type="number" id="a-${idx}" value="${s2}"></td>
+                    <td><input type="text" id="g-${idx}" value="${scorerData[idx] || ''}" placeholder="Name Score"></td>
+                    <td><button class="update-btn" onclick="saveScore(${idx})">OK</button></td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function saveScore(idx) {
+        const h = document.getElementById(`h-${idx}`).value;
+        const a = document.getElementById(`a-${idx}`).value;
+        const goals = document.getElementById(`g-${idx}`).value;
+        tournamentData[idx] = `${h}-${a}`;
+        scorerData[idx] = goals;
+        localStorage.setItem('tourneyData', JSON.stringify(tournamentData));
+        localStorage.setItem('scorerData', JSON.stringify(scorerData));
+        showToast("Saved!");
+        init();
+    }
+
+    function calculateTable() {
+        let stats = {};
+        let goalCounts = {};
+        players.forEach(p => {
+            stats[p] = {p:0, gd:0, pts:0};
+            goalCounts[p] = 0;
+        });
+
+        Object.keys(tournamentData).forEach(idx => {
+            const scoreStr = tournamentData[idx];
+            if (!scoreStr || !scoreStr.includes('-')) return;
+            const [s1, s2] = scoreStr.split('-').map(Number);
+            if (!matches[idx]) return;
+            const [p1, p2] = matches[idx].m.split(' vs ');
+            
+            if(stats[p1] && stats[p2]) {
+                stats[p1].p++; stats[p2].p++;
+                stats[p1].gd += (s1 - s2); stats[p2].gd += (s2 - s1);
+                if (s1 > s2) stats[p1].pts += 3;
+                else if (s2 > s1) stats[p2].pts += 3;
+                else { stats[p1].pts += 1; stats[p2].pts += 1; }
+            }
+        });
+
+        Object.values(scorerData).forEach(val => {
+            if(!val) return;
+            const entries = val.split(',');
+            entries.forEach(entry => {
+                const parts = entry.trim().match(/([a-zA-Z]+)\s*(\d+)/);
+                if(parts && goalCounts[parts[1]] !== undefined) {
+                    goalCounts[parts[1]] += parseInt(parts[2]);
+                }
+            });
+        });
+
+        const sorted = [...players].sort((a,b) => (stats[b].pts - stats[a].pts) || (stats[b].gd - stats[a].gd));
+        document.getElementById('points-body').innerHTML = sorted.map((p, i) => `
+            <tr class="${i === 0 ? 'active-leader' : ''}"><td>${i+1}</td><td><strong>${p}</strong></td><td>${stats[p].p}</td>
+            <td style="color:${stats[p].gd>=0?'#00ff66':'#F60064'}">${stats[p].gd}</td><td style="color:#E9F117; font-weight:bold;">${stats[p].pts}</td></tr>
+        `).join('');
+
+        const topScorers = Object.entries(goalCounts).sort((a,b) => b[1] - a[1]).filter(x => x[1] > 0);
+        document.getElementById('scorer-body').innerHTML = topScorers.map(s => `
+            <tr><td>${s[0]}</td><td style="color:#E9F117; font-weight:bold;">${s[1]}</td></tr>
+        `).join('') || '<tr><td colspan="2">-</td></tr>';
+    }
+
+    function clearAllData() { if(confirm("WIPE DATA?")) { localStorage.clear(); location.reload(); } }
+    init();
+</script>
+</body>
+</html>
